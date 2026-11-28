@@ -1,0 +1,69 @@
+[
+  {
+    "id": "paper",
+    "name": "Paper",
+    "engine": "burn",
+    "svg": "/api/files/paper.svg",
+    "audio": null
+  },
+  {
+    "id": "cloth",
+    "name": "Cloth",
+    "engine": "burn",
+    "svg": "/api/files/cloth.svg",
+    "audio": null
+  },
+  {
+    "id": "ice",
+    "name": "Ice",
+    "engine": "melt",
+    "svg": "/api/files/ice.svg",
+    "audio": null
+  },
+  {
+    "id": "water",
+    "name": "Water",
+    "engine": "evaporate",
+    "svg": "/api/files/water.svg",
+    "audio": null
+  },
+  {
+    "id": "nail",
+    "name": "Iron bar",
+    "engine": "rust",
+    "svg": "/api/files/nail.svg",
+    "audio": null
+  },
+  {
+    "id": "glass",
+    "name": "Soda + vinegar",
+    "engine": "fizz",
+    "svg": "/api/files/glass.svg",
+    "audio": null
+  },
+  {
+    "id": "7d6f2145",
+    "name": "Salt",
+    "engine": "evaporate",
+    "svg": "/api/files/7d6f2145.svg",
+    "audio": null
+  },
+  {
+    "id": "e8d39aff",
+    "name": "Chocolate",
+    "engine": "burn",
+    "svg": "/api/files/e8d39aff.svg",
+    "audio": null
+  },
+  {
+    "id": "066b4d9f",
+    "name": "butter",
+    "translations": {
+      "am": "ዉሃ",
+      "om": "bishaan"
+    },
+    "engine": "evaporate",
+    "svg": "/api/files/066b4d9f.svg",
+    "audio": null
+  }
+]
