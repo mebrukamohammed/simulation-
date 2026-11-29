@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { engineList } from "../../chemicalPhysical";
 import { getObjects,deleteObject,addObject } from "../utils/storage";
+import { DEFAULT_OBJECTS } from "../utils/defaultObjects";
 
 export default function Admin() {
   const [name, setName] = useState("");
@@ -15,7 +16,7 @@ export default function Admin() {
 
   const [engine, setEngine] = useState(engineList[0].id);
   const [svg, setSvg] = useState(null);
-  const [audio, setAudio] = useState(null);
+  const [audio, setAudio] = useState("");
   const [preview, setPreview] = useState(null);
   const [objects, setObjects] = useState([]);
   const [msg, setMsg] = useState("");
@@ -27,9 +28,29 @@ export default function Admin() {
     setObjects(getObjects());
   };
 
-  useEffect(() => {
+ useEffect(() => {
+  // First visit only: save the starter objects, then show them.
+  if (localStorage.getItem("defaultsSeeded")) { load(); return; }
+  localStorage.setItem("defaultsSeeded", "1");
+  (async () => {
+    try {
+      for (const d of DEFAULT_OBJECTS) {
+        if (getObjects().some(o => o.name === d.name && o.engine === d.engine)) continue;
+        await addObject({
+          name: d.name,
+          translations: d.translations,
+          engine: d.engine,
+          svg: new File([d.svg], `${d.id}.svg`, { type: "image/svg+xml" }),
+          audio: "",
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      localStorage.removeItem("defaultsSeeded");
+    }
     load();
-  }, []);
+  })();
+}, []);
 
   // SVG preview
   useEffect(() => {
@@ -174,12 +195,14 @@ export default function Admin() {
           />
         )}
 
-        <label>Sound (optional: mp3, ogg or wav, up to 2 MB)</label>
-        <input
-          type="file"
-          accept="audio/mpeg,audio/ogg,audio/wav"
-          onChange={e => setAudio(e.target.files[0] || null)}
-        />
+        <label>Sound </label>
+     <label>Sound URL (optional)</label>
+<input
+  type="url"
+
+  value={audio}
+  onChange={e => setAudio(e.target.value)}
+/>
 
         <p style={{ marginTop: 16 }}>
           <button className="btn" type="submit">

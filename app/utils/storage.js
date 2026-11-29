@@ -40,7 +40,7 @@ export const addObject = async ({
     translations,
     engine,
     svg: await fileToDataUrl(svg),
-    audio: audio ? await fileToDataUrl(audio) : null,
+    audio: audio || null,
   };
 
   objects.push(newObject);
