@@ -1,10 +1,10 @@
 // FIZZ: bubbles of a new gas rise while the glass trembles.
 export default {
-  id: "fizz", label: "Fizz", icon: "🫧", answer: "chemical",
+  id: "fizz", label: "Fizz", answer: "chemical",
   why: "A new gas (the bubbles) was made. That’s a new substance.",
   clue: "Did a new gas appear that wasn’t there before?",
   svgHint: "A glass or jar, roughly centered, with the mix inside.",
-  tool: { label: "Vinegar", color: "rgba(255,240,150,.6)", emoji: "🧪" },
+  tool: { label: "Vinegar", color: "rgba(255,240,150,.6)", glyph: "bubbles" },
 
   create({ src, box, fx }) {
     let t = 0, on = false, after = 0;

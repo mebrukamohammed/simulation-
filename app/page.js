@@ -1,2 +1,2 @@
-import Lab from "../components/Lab";
-export default function Page() { return <Lab />; }
+import Shell from "../components/Shell";
+export default function Page() { return <Shell />; }

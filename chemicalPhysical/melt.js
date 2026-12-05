@@ -2,11 +2,11 @@
 import { withLocale } from "../lib/locales";
 
 const meltMode = {
-  id: "melt", label: "Melt", icon: "🧊", answer: "physical",
+  id: "melt", label: "Melt", answer: "physical",
   why: "It’s still the same stuff in a new state. Cool it and it comes back.",
   clue: "If you cool it down, do you get the original back?",
   svgHint: "Ice, butter, chocolate, wax: one shape sitting on the bench.",
-  tool: { label: "Heat", color: "rgba(239,68,68,.55)", emoji: "♨️" },
+  tool: { label: "Heat", color: "rgba(239,68,68,.55)", glyph: "heat" },
 
   create({ src, box, fx }) {
     let p = 0, on = false, after = 0;

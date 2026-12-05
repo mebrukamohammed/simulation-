@@ -1,33 +1,36 @@
 
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import confetti from "canvas-confetti";
 import { engines, engineList } from "../chemicalPhysical";
 import { rasterize } from "../lib/raster";
 import { makeFx } from "../lib/fx";
 import { drawScene, drawFlask } from "../lib/scene";
 import { objectName } from "../lib/locales";
-import { getObjects } from "../app/utils/storage";
+import { GlobeIcon, VolumeIcon, VolumeOffIcon, ResetIcon, ChemicalIcon, PhysicalIcon } from "./icons";
+import TopBar from "./TopBar";
+import { ENGINE_ART } from "./art";
+import { useLang, LANG_CODE } from "../lib/useLang";
+import { getStarterObjects } from "../lib/starterObjects";
+import { fetchRemoteObjects } from "../lib/remoteObjects";
+import { kokebGameSdk } from "../lib/kokebGameSdk";
 
 const W = 960, H = 540, BOX = { x: 330, y: 160, w: 300, h: 210 }, HOME = { x: 150, y: 268 };
-const LANG_ORDER = ["en", "am", "om"];
 
 const UI_LOCALE = {
   en: {
     code: "EN",
     title: "Science Lab",
-    dragTool: tool => `👆 Drag the ${tool.toLowerCase()} flask onto it`,
-    burning: "👀 Watch what happens…",
-    observe: "🔍 What kind of change was it?",
+    pick: "Pick an experiment",
+    dragTool: tool => `Drag the ${tool.toLowerCase()} flask onto the object`,
+    burning: "Watch what happens",
+    observe: "Was this a chemical or a physical change?",
     chemical: "Chemical",
     physical: "Physical",
-    yes: "✔ Yes!",
-    tryAgain: "✘ Try again.",
-    again: "↻ Again",
+    yes: "Correct",
+    tryAgain: "Not quite",
+    again: "Run again",
     loadError: "This SVG could not be loaded.",
     emptyBefore: "No objects for ",
-    emptyLink: "Add one in Admin",
     emptyAfter: " yet.",
     soundAria: "Sound on/off",
     resetAria: "Start over",
@@ -37,17 +40,17 @@ const UI_LOCALE = {
   am: {
     code: "አማ",
     title: "የሳይንስ ላብራቶሪ",
-    dragTool: tool => `👆 ${tool} ፍላስኩን በላዩ ላይ ይጎትቱ`,
-    burning: "👀 የሚፈጠረውን ይመልከቱ…",
-    observe: "🔍 ምን ዓይነት ለውጥ ነበር?",
+    pick: "ሙከራ ይምረጡ",
+    dragTool: tool => `${tool} ፍላስኩን በነገሩ ላይ ይጎትቱ`,
+    burning: "የሚፈጠረውን ይመልከቱ",
+    observe: "ይህ ኬሚካላዊ ለውጥ ነው ወይስ አካላዊ?",
     chemical: "ኬሚካላዊ",
     physical: "አካላዊ",
-    yes: "✔ ትክክል!",
-    tryAgain: "✘ እንደገና ይሞክሩ።",
-    again: "↻ እንደገና",
+    yes: "ትክክል",
+    tryAgain: "ትክክል አይደለም",
+    again: "እንደገና አሂድ",
     loadError: "ይህን SVG መጫን አልተቻለም።",
     emptyBefore: "ለ",
-    emptyLink: "በአስተዳዳሪ (Admin) ያክሉ",
     emptyAfter: " እስካሁን ምንም ነገር የለም።",
     soundAria: "ድምጽ አብራ/አጥፋ",
     resetAria: "እንደገና ጀምር",
@@ -57,17 +60,17 @@ const UI_LOCALE = {
   om: {
     code: "OM",
     title: "Laaboraatoorii Saayinsii",
-    dragTool: tool => `👆 Faalasii ${tool.toLowerCase()} irra harkisi`,
-    burning: "👀 Waan uumamu ilaali…",
-    observe: "🔍 Jijjiirama akkamii ture?",
+    pick: "Qorannoo filadhu",
+    dragTool: tool => `Faalasii ${tool.toLowerCase()} wanta sana irra harkisi`,
+    burning: "Waan uumamu ilaali",
+    observe: "Jijjiiramni kun keemikaalaa moo fiizikaalaa?",
     chemical: "Keemikaalaa",
     physical: "Fiizikaalaa",
-    yes: "✔ Eeyyee!",
-    tryAgain: "✘ Irra deebi'ii yaali.",
-    again: "↻ Irra deebi'i",
+    yes: "Sirrii",
+    tryAgain: "Sirrii miti",
+    again: "Irra deebi'i",
     loadError: "SVG kana fe'uun hin danda'amne.",
     emptyBefore: "Wanti ",
-    emptyLink: "Admin keessatti dabali",
     emptyAfter: " irratti qophaa'e hin jiru.",
     soundAria: "Sagalee banaa/cufaa",
     resetAria: "Irra deebi'i jalqabi",
@@ -82,7 +85,7 @@ function applyEngineLang(eng, lang) {
   else eng.lang = lang;
 }
 
-export default function Lab() {
+export default function Lab({ onHome }) {
   const [objects, setObjects] = useState([]);
   const [eid, setEid] = useState("burn");
   const [oid, setOid] = useState(null);
@@ -92,7 +95,8 @@ export default function Lab() {
   const [wrong, setWrong] = useState(null);
   const [round, setRound] = useState(0);
   const [muted, setMuted] = useState(false);
-  const [lang, setLang] = useState("en");
+  const [lang, , cycleLang] = useLang();
+  const [view, setView] = useState("menu"); // menu: pick an experiment, play: run it
 
   const cv = useRef(null);
   const mutedRef = useRef(false);
@@ -125,16 +129,17 @@ export default function Lab() {
     });
   };
 
-  const cycleLang = () => {
-    setLang(prev => {
-      const next = LANG_ORDER[(LANG_ORDER.indexOf(prev) + 1) % LANG_ORDER.length];
-      engineList.forEach(e => applyEngineLang(e, next));
-      return next;
-    });
-  };
+  // Engines keep their own copy of the language, so tell them whenever it changes.
+  useEffect(() => {
+    engineList.forEach(e => applyEngineLang(e, lang));
+  }, [lang]);
 
   useEffect(() => {
-    setObjects(getObjects());
+    // Starter objects show at once; the Kokeb catalog replaces them when it answers.
+    let alive = true;
+    setObjects(getStarterObjects());
+    fetchRemoteObjects().then(list => alive && list.length && setObjects(list));
+    return () => { alive = false; };
   }, []);
 
   // Stop audio when the user turns mute on.
@@ -157,7 +162,7 @@ export default function Lab() {
 
   // One simulation run: starts again whenever the engine, object or round changes.
   useEffect(() => {
-    if (!obj) return;
+    if (!obj || view !== "play") return;
 
     const cvEl = cv.current;
     const ctx = cvEl.getContext("2d");
@@ -423,11 +428,7 @@ export default function Lab() {
       cvEl.removeEventListener("pointercancel", up);
       cvEl.removeEventListener("keydown", key);
     };
-  }, [obj?.id, eid, round]);
-
-  useEffect(() => {
-    engineList.forEach(e => applyEngineLang(e, lang));
-  }, [lang]);
+  }, [obj?.id, eid, round, view]);
 
   const classify = choice => {
     if (phase !== "observe") return;
@@ -439,10 +440,12 @@ export default function Lab() {
         key: "why"
       });
 
-      confetti({
-        particleCount: 90,
-        spread: 70,
-        origin: { y: 0.7 }
+      // Loaded on first win only, so it stays out of the starting bundle.
+      import("canvas-confetti").then(m =>
+        m.default({ particleCount: 90, spread: 70, origin: { y: 0.7 } })
+      );
+      kokebGameSdk.saveProgress({
+        activityId: `${eid}:${obj?.id}`
       });
     } else {
       setWrong(choice);
@@ -543,68 +546,63 @@ export default function Lab() {
   const fbText = fb
     ? (
         fb.key === "clue"
-          ? "💡 " + engine.clue
+          ? engine.clue
           : engine.why
       )
     : "";
 
   return (
     <div className="wrap">
-      <div className="top">
-        <h1>{t.title}</h1>
-
-        <div>
-          <button
-            className="iconbtn"
-            type="button"
-            onClick={cycleLang}
-            aria-label={t.langAria}
-            title={t.langAria}
-          >
-            🌐 <span>{t.code}</span>
-          </button>
-
-          <button
-            className="iconbtn"
-            type="button"
-            onClick={() => setMuted(m => !m)}
-            aria-label={t.soundAria}
-          >
-            {muted ? "🔇" : "🔊"}
-          </button>
-
-          <button
-            className="iconbtn"
-            type="button"
-            onClick={() => setRound(r => r + 1)}
-            aria-label={t.resetAria}
-          >
-            ↻
-          </button>
-        </div>
-      </div>
-
-      <nav className="tabs">
-        {engineList.map(e => {
-          applyEngineLang(e, lang);
-
-          return (
-            <button
-              key={e.id}
-              type="button"
-              className={`tab${e.id === eid ? " on" : ""}`}
-              onClick={() => {
-                setEid(e.id);
-                setOid(null);
-              }}
-            >
-              <span>{e.icon}</span>
-              {e.label}
+      <TopBar
+        lang={lang}
+        title={view === "menu" ? t.title : engine.label}
+        onBack={view === "play" ? () => setView("menu") : onHome}
+        onHome={onHome}
+      >
+        <button className="round tool" type="button" onClick={cycleLang} aria-label={t.langAria} title={t.langAria}>
+          <GlobeIcon /> <span>{LANG_CODE[lang]}</span>
+        </button>
+        {view === "play" && (
+          <>
+            <button className="round tool" type="button" onClick={() => setMuted(m => !m)} aria-label={t.soundAria} title={t.soundAria}>
+              {muted ? <VolumeOffIcon /> : <VolumeIcon />}
             </button>
-          );
-        })}
-      </nav>
+            <button className="round tool" type="button" onClick={() => setRound(r => r + 1)} aria-label={t.resetAria} title={t.resetAria}>
+              <ResetIcon />
+            </button>
+          </>
+        )}
+      </TopBar>
 
+      {view === "menu" && (
+        <section className="menu" aria-label={t.pick}>
+          <h2 className="menu-title">{t.pick}</h2>
+          <div className="menu-grid">
+            {engineList.map(e => {
+              applyEngineLang(e, lang);
+              const Art = ENGINE_ART[e.id];
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  className={`exp exp-${e.id}`}
+                  onClick={() => {
+                    setEid(e.id);
+                    setOid(null);
+                    setView("play");
+                  }}
+                >
+                  <span className="exp-art">{Art && <Art size={104} />}</span>
+                  <span className="exp-name">{e.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {view === "play" && (
+        <>
       <div className="things">
         {list.map(o => (
           <button
@@ -616,7 +614,7 @@ export default function Lab() {
               playObjectAudio(o.audio);
             }}
           >
-            <img src={o.svg} alt="" />
+            <img src={o.svg} alt="" decoding="async" />
             {objectName(o, lang)}
           </button>
         ))}
@@ -665,36 +663,7 @@ export default function Lab() {
               onClick={() => classify("chemical")}
               onAnimationEnd={() => setWrong(null)}
             >
-              <svg
-                viewBox="0 0 40 40"
-                width="44"
-                height="44"
-                aria-hidden="true"
-              >
-                <path
-                  d="M15 4h10M17 4v12L7 34a3 3 0 0 0 3 4h20a3 3 0 0 0 3-4L23 16V4"
-                  fill="none"
-                  stroke="#7b5bd6"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-
-                <circle
-                  cx="18"
-                  cy="30"
-                  r="2.5"
-                  fill="#7b5bd6"
-                />
-
-                <circle
-                  cx="25"
-                  cy="26"
-                  r="2"
-                  fill="#7b5bd6"
-                />
-              </svg>
-
+              <ChemicalIcon />
               {t.chemical}
             </button>
 
@@ -705,31 +674,7 @@ export default function Lab() {
               onClick={() => classify("physical")}
               onAnimationEnd={() => setWrong(null)}
             >
-              <svg
-                viewBox="0 0 40 40"
-                width="44"
-                height="44"
-                aria-hidden="true"
-              >
-                <rect
-                  x="8"
-                  y="8"
-                  width="24"
-                  height="24"
-                  rx="5"
-                  fill="#bfe6f7"
-                  stroke="#1e9e8f"
-                  strokeWidth="3"
-                />
-
-                <path
-                  d="M13 14v8"
-                  stroke="#fff"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
-
+              <PhysicalIcon />
               {t.physical}
             </button>
           </div>
@@ -764,11 +709,10 @@ export default function Lab() {
         <p className="empty">
           {t.emptyBefore}
           {engine.label}
-          {t.emptyAfter}{" "}
-          <Link href="/admin">
-            {t.emptyLink}
-          </Link>.
+          {t.emptyAfter}
         </p>
+      )}
+        </>
       )}
     </div>
   );

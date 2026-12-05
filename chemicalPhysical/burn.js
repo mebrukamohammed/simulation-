@@ -2,15 +2,9 @@
 import { withLocale } from "../lib/locales";
 const DIRS = [[1, 0, 1], [-1, 0, 1], [0, -1, 1.8], [0, 1, .5]]; // fire climbs faster than it falls
 
-const HUD = {
-  en: (active, quiet) => `LAB // BURN  ACTIVE:${String(active).padStart(3, "0")}  T:${quiet.toFixed(1)}s`,
-  am: (active, quiet) => `ላብ // ማቃጠል  ንቁ:${String(active).padStart(3, "0")}  ጊዜ:${quiet.toFixed(1)}s`,
-  om: (active, quiet) => `LAABII // GUBUU  SOCHII:${String(active).padStart(3, "0")}  Y:${quiet.toFixed(1)}s`
-};
-
 const burnMode = {
   id: "burn",
-  label: "Burn", icon: "🔥", answer: "chemical",
+  label: "Burn", answer: "chemical",
   why: "New stuff was made: ash and smoke. It can’t turn back.",
   clue: "Can ash turn back into the original?",
   svgHint: "Any flat shape: paper, cloth, a leaf, wood.",
@@ -106,10 +100,6 @@ const burnMode = {
           ctx.fillStyle = grad;
           ctx.fillRect(bx, by, bw, bh);
         }
-        const hudFn = HUD[burnMode.lang] || HUD.en;
-        ctx.fillStyle = "rgba(180, 205, 230, 0.65)";
-        ctx.font = "11px monospace";
-        ctx.fillText(hudFn(active, quiet), bx + 8, by + 14);
         ctx.restore();
       }
     };

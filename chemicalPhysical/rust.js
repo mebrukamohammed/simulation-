@@ -2,11 +2,11 @@
 import { withLocale } from "../lib/locales";
 
 const rustMode = {
-  id: "rust", label: "Rust", icon: "🟠", answer: "chemical",
+  id: "rust", label: "Rust", answer: "chemical",
   why: "Iron and water made new stuff: rust. Rust is not iron any more.",
   clue: "Is rust the same as shiny iron?",
   svgHint: "A metal object: a nail, a bar, a key. Use a grey fill.",
-  tool: { label: "Water", color: "rgba(80,150,230,.6)", emoji: "💧" },
+  tool: { label: "Water", color: "rgba(80,150,230,.6)", glyph: "drop" },
 
   create({ src, box, fx }) {
     const W = src.width, H = src.height, ov = document.createElement("canvas"); ov.width = W; ov.height = H;

@@ -2,11 +2,11 @@
 import { withLocale } from "../lib/locales";
 
 const evaporateMode = {
-  id: "evaporate", label: "Evaporate", icon: "☁️", answer: "physical", sample: "object",
+  id: "evaporate", label: "Evaporate", answer: "physical", sample: "object",
   why: "Water turned into vapor, but it is still water. Cool it and it comes back.",
   clue: "Is the vapor still water?",
   svgHint: "Draw only the liquid (a puddle, water in a dish), not the container.",
-  tool: { label: "Sun", color: "rgba(255,210,60,.6)", emoji: "☀️" },
+  tool: { label: "Sun", color: "rgba(255,210,60,.6)", glyph: "sun" },
 
   create({ src, box, fx }) {
     let p = 0, on = false, after = 0;
