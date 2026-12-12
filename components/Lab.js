@@ -13,6 +13,7 @@ import { useLang, LANG_CODE } from "../lib/useLang";
 import { getStarterObjects } from "../lib/starterObjects";
 import { fetchRemoteObjects } from "../lib/remoteObjects";
 import { kokebGameSdk } from "../lib/kokebGameSdk";
+import { celebrate } from "../lib/celebrate";
 
 const W = 960, H = 540, BOX = { x: 330, y: 160, w: 300, h: 210 }, HOME = { x: 150, y: 268 };
 
@@ -440,10 +441,7 @@ export default function Lab({ onHome }) {
         key: "why"
       });
 
-      // Loaded on first win only, so it stays out of the starting bundle.
-      import("canvas-confetti").then(m =>
-        m.default({ particleCount: 90, spread: 70, origin: { y: 0.7 } })
-      );
+      celebrate([{ x: 0.5, y: 0.42 }]);
       kokebGameSdk.saveProgress({
         activityId: `${eid}:${obj?.id}`
       });
@@ -625,6 +623,7 @@ export default function Lab({ onHome }) {
           <div className="stagebox">
             <canvas
               ref={cv}
+              className="bench"
               tabIndex={0}
               aria-label="Lab bench. Press Enter to start the reaction."
             />

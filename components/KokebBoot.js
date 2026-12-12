@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { kokebGameSdk } from "../lib/kokebGameSdk";
+import { watchMobileShell } from "../lib/mobileShell";
 
 /** Starts the Kokeb SDK and shows the Kokeb logo until the profile is ready (or 2.5 s at most). */
 export default function KokebBoot() {
   const [phase, setPhase] = useState("loading"); // loading -> leaving -> gone
+
+  useEffect(() => watchMobileShell(), []);
 
   useEffect(() => {
     let alive = true;

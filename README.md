@@ -1,13 +1,23 @@
-# Kokeb Science Lab
+# Kokeb Simulation
 
-Two science games for kids: **Chemical or Physical?** (burn, melt, evaporate, rust) and **Human Body** (place each organ).
-Next.js 14, one static page, English / Amharic / Afaan Oromoo.
+Subject-first science simulations for kids (EN / Amharic / Afaan Oromoo).
+
+**Subjects:** Chemistry · Physics · Biology · Geography · Earth & Space
+
+| Subject | Simulations |
+|---|---|
+| Chemistry | Build an Atom, Chemical or Physical? |
+| Biology | Human Body |
+| Physics / Geography / Earth & Space | Coming soon |
 
     npm install
     npm run dev          # http://localhost:3000
-    npm run package      # builds out/ and kokeb-science-lab-v1.0.0.zip, ready to upload
+    npm test             # atom model unit tests
+    npm run package      # builds out/ and kokeb-science-lab-v1.0.0.zip
 
-Open a game directly with `?view=lab` or `?view=body`.
+Deep links: `?subject=chemistry` · `?view=lab` · `?view=atom` · `?view=body`
+
+Design / plan: `docs/superpowers/specs/2026-12-11-phet-chemistry-kids-design.md`
 
 ## Kokeb platform
 - `lib/kokebGameSdk.js` is the same SDK the other Kokeb games use (URL params, guest limit, progress to the parent window or Flutter bridge).

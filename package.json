@@ -1,11 +1,12 @@
 {
-  "name": "kokeb-science-lab",
+  "name": "kokeb-simulation",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "npx serve out",
-    "package": "rm -f kokeb-science-lab-v1.0.0.zip && next build && cd out && zip -r ../kokeb-science-lab-v1.0.0.zip . && cd .. && echo 'Packaging complete'"
+    "test": "node --test lib/sims/atomModel.test.js lib/sims/ethiopia.test.js lib/sims/circuit.test.js",
+    "package": "rm -f kokeb-simulation-v1.0.0.zip && next build && cd out && zip -r ../kokeb-simulation-v1.0.0.zip . && cd .. && echo 'Packaging complete'"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",

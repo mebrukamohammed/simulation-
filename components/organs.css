@@ -31,11 +31,15 @@ button:focus-visible, .shelf-scroll:focus-visible { outline: 4px solid var(--gol
 }
 .body-stage.healed { box-shadow: 0 0 0 3px var(--ok); }
 .body-image { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; filter: drop-shadow(0 0 8px #6f8bff66); }
+.organ-seat {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+  opacity: .9; filter: drop-shadow(0 0 0 transparent); transition: filter .2s, opacity .2s;
+}
+.organ-seat img { display: block; width: 100%; height: auto; }
+.organ-seat.hint { opacity: 1; filter: drop-shadow(0 0 10px var(--gold)) drop-shadow(0 0 2px var(--gold)); animation: pulse 1s ease-in-out infinite; }
+.organ-seat.snap { opacity: 1; filter: drop-shadow(0 0 12px var(--ok)) drop-shadow(0 0 3px var(--ok)); }
 .placed-organ { position: absolute; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 3px 4px #0006); animation: pop .35s ease-out; }
 .placed-organ img { display: block; width: 100%; height: auto; }
-.ring { position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1; border-radius: 50%; pointer-events: none; z-index: 30; }
-.ring.hint { border: 3px solid var(--gold); box-shadow: 0 0 16px var(--gold); animation: pulse 1s ease-in-out infinite; }
-.ring.snap { border: 3px solid var(--ok); box-shadow: 0 0 18px var(--ok); background: #4cd98a2e; }
 
 .side { display: flex; flex-direction: column; gap: 14px; }
 .status { margin: 0; padding: 16px 18px; font-size: 20px; font-weight: 700; background: #fff; color: var(--ink); border-radius: 22px; box-shadow: 0 6px 0 #0005; }

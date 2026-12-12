@@ -22,7 +22,7 @@ const TEXT = {
     instruction: "Drag an organ onto the body",
     correct: "Correct:",
     wrong: "Not there. Try another place.",
-    hint: "Look for the highlighted circle.",
+    hint: "Match the glowing organ shape.",
     completed: "All organs placed",
     reset: "Play again",
     remaining: "left",
@@ -37,7 +37,7 @@ const TEXT = {
     instruction: "የውስጥ ክፍሉን ወደ ሰውነቱ ይጎትቱ",
     correct: "ትክክል፦",
     wrong: "እዚህ አይደለም። ሌላ ቦታ ይሞክሩ።",
-    hint: "የተመረጠውን ክብ ይመልከቱ።",
+    hint: "ከሚያበራው የአካል ቅርጽ ጋር ያዛምዱ።",
     completed: "ሁሉም ክፍሎች ተቀምጠዋል",
     reset: "እንደገና ይጫወቱ",
     remaining: "ቀሪ",
@@ -52,7 +52,7 @@ const TEXT = {
     instruction: "Qaama tokko qaama namaa irratti harkisi",
     correct: "Sirrii:",
     wrong: "Bakka kana miti. Bakka biraa yaali.",
-    hint: "Geengoo calaqqisu ilaali.",
+    hint: "Bifa qaamaa ifu wajjin wal-fakkisi.",
     completed: "Qaamoleen hundi kaa'ameera",
     reset: "Irra deebi'ii taphadhu",
     remaining: "hafe",
@@ -219,16 +219,12 @@ export default function Organs({ onHome }) {
       : "error"
     : "";
 
-  const ringStyle = o => ({
+  const seatStyle = o => ({
     left: `${o.target.x * 100}%`,
     top: `${o.target.y * 100}%`,
-    width: `${o.target.r * TOLERANCE * 200}%`,
+    width: `${o.widthPct}%`,
+    zIndex: o.zIndex,
   });
-
-  const hintOrgan =
-    hintFor && !placed[hintFor]
-      ? ORGANS.find(o => o.id === hintFor)
-      : null;
 
   return (
     <main className="organ-game" lang={language}>
@@ -255,30 +251,27 @@ export default function Organs({ onHome }) {
               draggable="false"
             />
 
-            {hintOrgan && (
-              <span
-                className="ring hint"
-                style={ringStyle(hintOrgan)}
-              />
-            )}
-
-            {active && drag.over && (
-              <span
-                className="ring snap"
-                style={ringStyle(active)}
-              />
-            )}
+            {/* Empty seats use the same organ structures as the drag pieces */}
+            {ORGANS.filter(o => !placed[o.id]).map(o => {
+              const isHint = hintFor === o.id;
+              const isSnap = active?.id === o.id && drag?.over;
+              return (
+                <div
+                  key={`seat-${o.id}`}
+                  className={`organ-seat${isHint ? " hint" : ""}${isSnap ? " snap" : ""}`}
+                  style={seatStyle(o)}
+                  aria-hidden="true"
+                >
+                  <img src={o.slotImg} alt="" draggable="false" />
+                </div>
+              );
+            })}
 
             {ORGANS.filter(o => placed[o.id]).map(o => (
               <div
                 key={o.id}
                 className="placed-organ"
-                style={{
-                  left: `${o.target.x * 100}%`,
-                  top: `${o.target.y * 100}%`,
-                  width: `${o.widthPct}%`,
-                  zIndex: o.zIndex,
-                }}
+                style={seatStyle(o)}
               >
                 <img
                   src={o.img}

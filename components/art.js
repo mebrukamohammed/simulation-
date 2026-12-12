@@ -65,4 +65,83 @@ export const HeartArt = ({ size = 120 }) => (
   </svg>
 );
 
+export const AtomArt = ({ size = 120 }) => (
+  <svg {...S} width={size} height={size}>
+    <circle cx="48" cy="48" r="36" fill="none" stroke="#ffd23f" strokeWidth="3" strokeDasharray="6 8" opacity=".85" />
+    <circle cx="48" cy="48" r="22" fill="none" stroke="#93c5fd" strokeWidth="2.5" opacity=".9" />
+    <circle cx="40" cy="44" r="8" fill="#ef4444" />
+    <circle cx="54" cy="50" r="8" fill="#94a3b8" />
+    <circle cx="48" cy="26" r="5" fill="#3b82f6" />
+    <circle cx="72" cy="56" r="5" fill="#3b82f6" />
+    <Face y={70} ink="#1e293b" />
+  </svg>
+);
+
+export const MatterArt = ({ size = 120 }) => (
+  <svg {...S} width={size} height={size}>
+    <rect x="14" y="18" width="68" height="60" rx="14" fill="#2f3566" stroke="#ffd23f" strokeWidth="3" />
+    <circle cx="32" cy="40" r="5" fill="#ff7a7a" /><circle cx="48" cy="36" r="5" fill="#93c5fd" />
+    <circle cx="64" cy="42" r="5" fill="#ffd23f" /><circle cx="40" cy="56" r="5" fill="#4cd98a" />
+    <circle cx="58" cy="58" r="5" fill="#ff8a5c" />
+    <Face y={78} ink="#e2e8f0" />
+  </svg>
+);
+
+export const PhysicsArt = ({ size = 120 }) => (
+  <svg {...S} width={size} height={size}>
+    <circle cx="30" cy="58" r="14" fill="#ffd23f" stroke="#d49a00" strokeWidth="3" />
+    <circle cx="68" cy="38" r="10" fill="#4fb3ff" stroke="#2275c4" strokeWidth="3" />
+    <path d="M40 52 L60 42" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    <path d="M72 28 l8-10 M78 34 l10-2" stroke="#ffd23f" strokeWidth="3" strokeLinecap="round" />
+    <Face x={30} y={60} ink="#3a2a00" />
+  </svg>
+);
+
+export const GeoArt = ({ size = 120 }) => (
+  <svg {...S} width={size} height={size}>
+    <circle cx="48" cy="48" r="34" fill="#3b82f6" stroke="#1d4ed8" strokeWidth="3" />
+    <path d="M20 48h56 M48 14v68" stroke="#93c5fd" strokeWidth="2" opacity=".7" />
+    <path d="M28 36c8-6 18-4 22 4 6 10 18 8 24-2" fill="#4cd98a" opacity=".9" />
+    <path d="M24 58c10 4 20 2 28-4 8-6 16-2 20 4" fill="#22c55e" opacity=".75" />
+    <Face y={52} ink="#0f172a" />
+  </svg>
+);
+
+export const EarthArt = ({ size = 120 }) => (
+  <svg {...S} width={size} height={size}>
+    <circle cx="40" cy="54" r="22" fill="#3b82f6" stroke="#1e40af" strokeWidth="3" />
+    <path d="M28 50c6-8 16-6 20 2 4 6-2 12-10 12-8 2-14-4-10-14z" fill="#4cd98a" />
+    <circle cx="70" cy="30" r="10" fill="#ffd23f" />
+    <circle cx="78" cy="58" r="5" fill="#e2e8f0" opacity=".9" />
+    <circle cx="64" cy="70" r="3.5" fill="#cbd5e1" />
+    <Face x={40} y={56} ink="#0f172a" />
+  </svg>
+);
+
+export const SUBJECT_ART = {
+  chemistry: FlaskArt,
+  physics: PhysicsArt,
+  biology: HeartArt,
+  geography: GeoArt,
+  earth: EarthArt,
+};
+
+export const EthiopiaArt = ({ size = 120 }) => (
+  <svg {...S} width={size} height={size}>
+    <path d="M48 10c10 4 22 8 24 22 2 12-4 18-2 28 2 8 8 12 6 22-2 12-16 18-28 16-14-2-22-14-20-28 2-10-6-16-4-26 2-12 12-18 24-14z" fill="#22c55e" stroke="#166534" strokeWidth="3" />
+    <circle cx="50" cy="28" r="4" fill="#ffd23f" />
+    <circle cx="46" cy="48" r="4" fill="#f59e0b" />
+    <path d="M40 62h16M48 54v16" stroke="#ffd23f" strokeWidth="3" strokeLinecap="round" />
+    <Face y={72} ink="#14532d" />
+  </svg>
+);
+
+export const GAME_ART = {
+  lab: FlaskArt,
+  atom: AtomArt,
+  body: HeartArt,
+  ethiopia: EthiopiaArt,
+  circuit: PhysicsArt,
+};
+
 export const ENGINE_ART = { burn: FlameArt, melt: IceArt, evaporate: SunArt, rust: RustArt };
