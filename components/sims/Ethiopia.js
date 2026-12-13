@@ -44,6 +44,7 @@ const TEXT = {
     no: "Not that one",
     doneRegions: "You placed all 14 places",
     enterTigray: "Tap Tigray to go inside and find its heritage.",
+    tap: "Tap",
     inside: "You are in",
     out: "Back to the map",
     heritageOnMap: "Aksum is on the map.",
@@ -78,6 +79,7 @@ const TEXT = {
     no: "ያ አይደለም",
     doneRegions: "14ቱን ቦታዎች አስቀምጠሃል",
     enterTigray: "ቅርሱን ለማግኘት ትግራይን ነካ።",
+    tap: "ነካ",
     inside: "አሁን ውስጥ ነህ",
     out: "ወደ ካርታው ተመለስ",
     heritageOnMap: "አክሱም በካርታው ላይ ነው።",
@@ -112,6 +114,7 @@ const TEXT = {
     no: "Isa kana miti",
     doneRegions: "Bakkeewwan 14 hunda kaartaatti kaa'e",
     enterTigray: "Aadaa isaa argachuuf Tigraay tuqi.",
+    tap: "Tuqi",
     inside: "Amma keessa jirta",
     out: "Gara kaartaatti deebi'i",
     heritageOnMap: "Aksuum kaartaarra jira.",
@@ -130,10 +133,35 @@ function txt(bag, lang) {
 }
 
 function clientToSvg(svg, x, y) {
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return null;
   const pt = svg.createSVGPoint();
   pt.x = x;
   pt.y = y;
-  return pt.matrixTransform(svg.getScreenCTM().inverse());
+  return pt.matrixTransform(ctm.inverse());
+}
+
+/** The held shape covers its outline when the finger or enough of the shape sits inside it. */
+function shapeCoversTarget(svg, path, drag, clientX, clientY) {
+  const inside = (x, y) => {
+    const pt = clientToSvg(svg, x, y);
+    return Boolean(pt && path.isPointInFill(pt));
+  };
+  if (inside(clientX, clientY)) return true;
+  const shape = shapeById(drag.id);
+  const box = shape?.box?.split(/[\s,]+/).map(Number);
+  if (!box || box.length < 4 || !box[2] || !box[3] || !path.getTotalLength) return false;
+  const [minX, minY, bw, bh] = box;
+  const len = path.getTotalLength();
+  let count = 0;
+  const samples = 16;
+  for (let i = 0; i < samples; i++) {
+    const pt = path.getPointAtLength(((i + 0.5) / samples) * len);
+    const x = drag.x - drag.w / 2 + ((pt.x - minX) / bw) * drag.w;
+    const y = drag.y - drag.h / 2 + ((pt.y - minY) / bh) * drag.h;
+    if (inside(x, y)) count += 1;
+  }
+  return count >= 5;
 }
 
 function CrossPuzzle({ order, placed, onPlace, onMiss, miss, noLabel }) {
@@ -264,26 +292,32 @@ function RegionGlyph({ id }) {
   );
 }
 
-function BoardMap({ placed, hintId, mapRef, className, onEnter, enterLabel, markers, children }) {
+function BoardMap({ placed, hintId, mapRef, className, onEnter, enterLabel, tapLabel, markers, children }) {
   return (
     <div className={`eth-map${className ? ` ${className}` : ""}`} ref={mapRef}>
       <svg className="eth-svg eth-fills" viewBox={ETHIOPIA_MAP_VIEW} aria-hidden="true">
-        {REGION_SHAPES.map(shape => (
-          <path
-            key={shape.id}
-            data-region={shape.id}
-            d={shape.d}
-            fill={shape.color}
-            fillOpacity={placed?.[shape.id] ? 1 : hintId === shape.id ? 0.38 : 0}
-            stroke={hintId === shape.id ? shape.color : "none"}
-            strokeWidth={hintId === shape.id ? 1.3 : 0}
-          />
-        ))}
+        {REGION_SHAPES.map(shape => {
+          const hot = Boolean(onEnter) && shape.id === "tigray";
+          return (
+            <path
+              key={shape.id}
+              data-region={shape.id}
+              d={shape.d}
+              fill={shape.color}
+              fillOpacity={placed?.[shape.id] ? 1 : hintId === shape.id ? 0.38 : 0}
+              stroke={hot ? "#ffd23f" : hintId === shape.id ? shape.color : "none"}
+              strokeWidth={hot ? 2.2 : hintId === shape.id ? 1.3 : 0}
+              className={hot ? "eth-hot" : undefined}
+            />
+          );
+        })}
       </svg>
       <EthiopiaMap />
       {markers}
       {onEnter && (
-        <button type="button" className="eth-enter" aria-label={enterLabel} onClick={onEnter} />
+        <button type="button" className="eth-enter" aria-label={enterLabel} onClick={onEnter}>
+          <span className="eth-tap">{tapLabel}</span>
+        </button>
       )}
       {children}
     </div>
@@ -308,6 +342,8 @@ export default function Ethiopia({ onHome }) {
   const [drag, setDrag] = useState(null);
   const [miss, setMiss] = useState(false);
   const mapRef = useRef(null);
+  const dragRef = useRef(null);
+  const endDragRef = useRef(() => {});
   const [siteIdx, setSiteIdx] = useState(0);
   const [phase, setPhase] = useState("photo");
   const [quizPick, setQuizPick] = useState(null);
@@ -336,6 +372,7 @@ export default function Ethiopia({ onHome }) {
   };
 
   const resetRegions = () => {
+    dragRef.current = null;
     setOrder(shuffle(PLACES));
     setPlacedIds({});
     setDrag(null);
@@ -373,61 +410,68 @@ export default function Ethiopia({ onHome }) {
     }, 480);
   };
 
-  const onPlaceDown = (e, p) => {
-    if (placedIds[p.id]) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const slot = mapRef.current?.querySelector(`[data-region="${p.id}"]`)?.getBoundingClientRect();
-    setDrag({
-      id: p.id,
-      x: e.clientX,
-      y: e.clientY,
-      w: Math.max(slot?.width || 88, 48),
-      h: Math.max(slot?.height || 88, 48),
-    });
-    setMiss(false);
-    say(txt(p.name, lang));
-  };
-
-  const onPlaceMove = (e, p) => {
-    if (drag?.id !== p.id) return;
-    setDrag(d => ({ ...d, id: p.id, x: e.clientX, y: e.clientY }));
-  };
-
-  const onPlaceUp = (e, p) => {
-    if (drag?.id !== p.id) return;
+  endDragRef.current = (clientX, clientY) => {
+    const current = dragRef.current;
+    if (!current) return;
+    dragRef.current = null;
     setDrag(null);
-    if (!mapRef.current) return;
-    const svg = mapRef.current?.querySelector(".eth-fills");
-    const path = svg?.querySelector(`[data-region="${p.id}"]`);
-    const w = drag.w || 88;
-    const h = drag.h || 88;
-    let hits = 0;
-    if (svg && path) {
-      const samples = [
-        [e.clientX, e.clientY],
-        [e.clientX - w * 0.22, e.clientY],
-        [e.clientX + w * 0.22, e.clientY],
-        [e.clientX, e.clientY - h * 0.22],
-        [e.clientX, e.clientY + h * 0.22],
-      ];
-      for (const [x, y] of samples) {
-        if (path.isPointInFill(clientToSvg(svg, x, y))) hits += 1;
-      }
-    }
-    if (hits < 1) {
+    if (clientX == null || !mapRef.current) return;
+    const svg = mapRef.current.querySelector(".eth-fills");
+    const path = svg?.querySelector(`[data-region="${current.id}"]`);
+    if (!svg || !path || !shapeCoversTarget(svg, path, current, clientX, clientY)) {
       setMiss(true);
       setTimeout(() => setMiss(false), 500);
       return;
     }
     setPlacedIds(prev => {
-      const next = { ...prev, [p.id]: true };
+      const next = { ...prev, [current.id]: true };
       if (Object.keys(next).length === PLACES.length) {
         celebrate([{ x: 0.5, y: 0.3 }]);
         kokebGameSdk.saveProgress({ activityId: "ethiopia:regions" });
       }
       return next;
     });
+  };
+
+  useEffect(() => {
+    const move = e => {
+      const current = dragRef.current;
+      if (!current) return;
+      if (e.cancelable) e.preventDefault();
+      const next = { ...current, x: e.clientX, y: e.clientY };
+      dragRef.current = next;
+      setDrag(next);
+    };
+    const up = e => endDragRef.current(e.clientX, e.clientY);
+    const cancel = () => endDragRef.current(null);
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("blur", cancel);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("blur", cancel);
+    };
+  }, []);
+
+  const onPlaceDown = (e, p) => {
+    if (placedIds[p.id] || dragRef.current) return;
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* window listeners still follow the pointer */ }
+    const slot = mapRef.current?.querySelector(`[data-region="${p.id}"]`)?.getBoundingClientRect();
+    const next = {
+      id: p.id,
+      x: e.clientX,
+      y: e.clientY,
+      w: Math.max(slot?.width || 88, 48),
+      h: Math.max(slot?.height || 88, 48),
+    };
+    dragRef.current = next;
+    setDrag(next);
+    setMiss(false);
+    say(txt(p.name, lang));
   };
 
   const answerQuiz = index => {
@@ -467,7 +511,7 @@ export default function Ethiopia({ onHome }) {
     : (siteIdx + (phase === "cross" || phase === "photo" ? 0 : 1)) / trail.length;
   const dragging = PLACES.find(p => p.id === drag?.id);
   const heritagePins = HERITAGE.filter(item => foundSites[item.id]).map(item => {
-    const spot = placeById(item.placeId);
+    const spot = item.pin || placeById(item.placeId);
     if (!spot) return null;
     return (
       <button
@@ -545,9 +589,6 @@ export default function Ethiopia({ onHome }) {
                   className={`eth-piece${drag?.id === p.id ? " lifted" : ""}`}
                   aria-label={txt(p.name, lang)}
                   onPointerDown={e => onPlaceDown(e, p)}
-                  onPointerMove={e => onPlaceMove(e, p)}
-                  onPointerUp={e => onPlaceUp(e, p)}
-                  onPointerCancel={() => setDrag(null)}
                 >
                   <RegionGlyph id={p.id} />
                 </button>
@@ -570,8 +611,9 @@ export default function Ethiopia({ onHome }) {
           <BoardMap
             placed={placedIds}
             className={zoomId === "tigray" ? "zoom-tigray" : ""}
-            onEnter={() => enterRegion("tigray")}
+            onEnter={foundSites.aksum ? undefined : () => enterRegion("tigray")}
             enterLabel={t.enterTigray}
+            tapLabel={t.tap}
             markers={heritagePins}
           />
           <h3>{t.statesHead} ({regionList.length})</h3>

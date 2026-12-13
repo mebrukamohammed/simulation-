@@ -1,47 +1,46 @@
 /* Build an Atom — bright PhET-style play surface for kids */
-.atom-wrap{width:100%;max-width:960px;padding:14px 14px 32px}
-.atom-modes{display:flex;gap:10px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
-.atom-mode{min-height:48px;padding:0 22px;border:0;border-radius:999px;font-weight:700;font-size:17px;cursor:pointer;background:var(--panel);color:#fff;box-shadow:0 4px 0 #0005}
+.atom-wrap{width:100%;max-width:880px;padding:8px 12px 16px}
+.atom-modes{display:flex;gap:8px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.atom-mode{min-height:40px;padding:0 16px;border:0;border-radius:999px;font-weight:700;font-size:16px;cursor:pointer;background:var(--panel);color:#fff;box-shadow:0 3px 0 #0005}
 .atom-mode.on{background:var(--gold);color:var(--gold-ink);box-shadow:0 4px 0 var(--gold-deep)}
-.atom-challenge{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;margin:0 0 12px;padding:12px 18px;border-radius:20px;background:linear-gradient(120deg,#6d4bff55,#14b8a644);border:2px solid #ffffff2a;font-weight:700;animation:atom-ask-in .28s ease-out}
-.atom-kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
-.atom-target{font-size:clamp(40px,7vw,56px);line-height:1;color:var(--gold)}
-.atom-ask{font-size:clamp(16px,2.8vw,20px);line-height:1.25}
-.atom-why{font-size:15px;font-weight:600;opacity:.8}
+.atom-challenge{display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:4px 12px;text-align:center;margin:0 0 8px;padding:8px 12px;border-radius:16px;background:linear-gradient(120deg,#6d4bff55,#14b8a644);border:2px solid #ffffff2a;font-weight:700;animation:atom-ask-in .28s ease-out}
+.atom-kicker{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.atom-target{font-size:clamp(28px,4vw,40px);line-height:1;color:var(--gold)}
+.atom-target sup,.atom-symbol sup{font-size:.55em;line-height:0}
+.atom-ask{font-size:15px;line-height:1.25}
+.atom-why{font-size:14px;font-weight:600;opacity:.8;flex-basis:100%}
 .atom-challenge-n{font-size:14px;font-weight:600;opacity:.8}
 @keyframes atom-ask-in{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.atom-challenge{animation:none}}
-.atom-stage{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:720px){.atom-stage{grid-template-columns:1.15fr .85fr;align-items:start}}
+.atom-stage{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:720px){.atom-stage{grid-template-columns:1fr 1fr;align-items:start}}
 
-.atom-stagebox{position:relative;border-radius:28px;overflow:hidden;border:4px solid var(--gold);box-shadow:0 10px 0 var(--gold-deep),0 22px 30px #0007;background:
+.atom-stagebox{position:relative;border-radius:20px;overflow:hidden;border:3px solid var(--gold);box-shadow:0 6px 0 var(--gold-deep);background:
   radial-gradient(circle at 50% 42%,#3a4588 0%,#1a1d3d 70%);
-  min-height:340px;aspect-ratio:1.1;touch-action:none}
+  height:clamp(160px,28vh,220px);touch-action:none}
 .atom-canvas{display:block;width:100%;height:100%;cursor:default}
 
-.atom-side{display:flex;flex-direction:column;gap:12px}
-.atom-readout{border-radius:24px;padding:16px 18px;background:var(--panel);border:3px solid #ffffff18;box-shadow:0 6px 0 #0005}
-.atom-symbol{font-size:clamp(42px,8vw,64px);font-weight:700;line-height:1;text-align:center;color:var(--gold)}
-.atom-name{text-align:center;font-size:clamp(20px,3.5vw,26px);font-weight:700;margin:4px 0 10px}
-.atom-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.atom-concepts{grid-template-columns:repeat(3,1fr);margin-bottom:8px}
-.atom-particles{grid-template-columns:repeat(3,1fr)}
-.atom-concepts .atom-stat span{font-size:12px;line-height:1.2}
-.atom-stat{border-radius:14px;padding:10px;background:#ffffff10;text-align:center}
-.atom-stat b{display:block;font-size:22px}
+.atom-side{display:flex;flex-direction:column;gap:8px}
+.atom-readout{border-radius:18px;padding:10px 12px;background:var(--panel);border:3px solid #ffffff18;box-shadow:0 4px 0 #0005}
+.atom-symbol{font-size:clamp(32px,5vw,44px);font-weight:700;line-height:1;text-align:center;color:var(--gold)}
+.atom-name{text-align:center;font-size:18px;font-weight:700;margin:2px 0 6px}
+.atom-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.atom-particles{grid-template-columns:repeat(4,1fr)}
+.atom-stat{border-radius:10px;padding:6px 4px;background:#ffffff10;text-align:center}
+.atom-stat b{display:block;font-size:18px}
 .atom-stat span{font-size:14px;color:var(--muted)}
-.atom-badge{display:inline-flex;margin:10px auto 0;padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.atom-badge{display:inline-flex;margin:6px auto 0;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px}
 .atom-badge.ok{background:#4cd98a33;color:var(--ok)}
 .atom-badge.warn{background:#ff8a5c33;color:var(--bad)}
 .atom-badge.mute{background:#ffffff14;color:var(--muted)}
 
-.atom-tray{display:grid;grid-template-columns:1fr;gap:8px}
-.atom-chip{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;min-height:0;padding:6px 8px;border-radius:16px;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--deep)}
+.atom-tray{display:grid;grid-template-columns:1fr;gap:6px}
+.atom-chip{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:4px;min-height:0;padding:4px 6px;border-radius:12px;color:#fff;font-weight:700;font-size:14px;box-shadow:0 3px 0 var(--deep)}
 .atom-chip.proton{--deep:#b91c1c;background:linear-gradient(160deg,#ff7a7a,#ef4444)}
 .atom-chip.neutron{--deep:#475569;background:linear-gradient(160deg,#cbd5e1,#64748b);color:#0f172a}
 .atom-chip.electron{--deep:#1d4ed8;background:linear-gradient(160deg,#93c5fd,#3b82f6)}
 .atom-kind{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.1;text-align:center}
-.atom-step{width:40px;height:40px;border:0;border-radius:12px;background:#00000033;color:inherit;font:inherit;font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.atom-step{width:34px;height:34px;border:0;border-radius:10px;background:#00000033;color:inherit;font:inherit;font-size:20px;font-weight:700;cursor:pointer;line-height:1}
 .atom-step:disabled{opacity:.35;cursor:default}
 .atom-step:not(:disabled):active{transform:translateY(2px)}
 .atom-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;box-shadow:inset 0 -2px 0 #0003,0 1px 0 #fff4}

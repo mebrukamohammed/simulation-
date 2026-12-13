@@ -75,7 +75,7 @@
 .eth-piece svg{width:100%;height:72px}
 .eth-piece.lifted{opacity:.28}
 .eth-credit{margin:6px 4px 0;text-align:right;font-size:11px;color:var(--muted)}
-.eth-hold{position:fixed;z-index:1000;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 10px 14px #000a)}
+.eth-hold{position:fixed;z-index:1000;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 4px 6px #0006)}
 .eth-hold svg{width:100%;height:100%;display:block}
 .eth-hold span{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--gold);color:var(--gold-ink);border-radius:14px;padding:6px 12px;font-size:18px;font-weight:700;white-space:nowrap}
 .eth-cross{display:grid;grid-template-columns:78px 64px 78px;grid-template-rows:78px 64px 78px;margin:8px auto 16px;gap:8px;justify-content:center}
@@ -114,6 +114,10 @@
 .eth-pin{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px #ffd23f55;z-index:2}
 .eth-enter{position:absolute;z-index:4;left:22%;top:0;width:28%;height:28%;border:0;padding:0;background:transparent;cursor:pointer;border-radius:18px}
 .eth-enter:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
+.eth-hot{filter:brightness(1.15)}
+.eth-tap{position:absolute;left:46%;top:34%;transform:translate(-50%,-50%);padding:7px 14px;border-radius:999px;background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:16px;line-height:1;pointer-events:none;box-shadow:0 4px 0 #b8860b,0 0 0 0 #ffd23faa;animation:eth-tap 1.4s ease-out infinite}
+@keyframes eth-tap{70%{box-shadow:0 4px 0 #b8860b,0 0 0 12px #ffd23f00}}
+@media (prefers-reduced-motion: reduce){.eth-tap{animation:none}}
 .eth-map.zoom-tigray .eth-svg{transform-origin:35% 14%;transform:scale(2.6);transition:transform .45s ease}
 .eth-heritage-pin{position:absolute;z-index:5;width:46px;height:46px;margin:-23px 0 0 -23px;padding:0;border:3px solid var(--gold);border-radius:14px;overflow:hidden;cursor:pointer;background:#061525;box-shadow:0 6px 0 #0006}
 .eth-heritage-pin img{width:100%;height:100%;object-fit:cover;display:block}
