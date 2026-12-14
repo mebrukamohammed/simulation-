@@ -9,15 +9,39 @@
   radial-gradient(circle at 20% 30%,#134e4a 0%,#0d0e1f 62%);box-shadow:0 10px 0 var(--gold-deep)}
 .wire-svg{display:block;width:100%;height:auto;touch-action:none}
 .wire-port{cursor:pointer}
-.wire-port circle{fill:#0f172a;stroke:#fff;stroke-width:3}
-.wire-port.on circle{stroke:var(--gold);fill:#1e293b}
-.wire-port text{fill:#fff;font-weight:700;font-size:16px;text-anchor:middle}
-.wire-line{stroke:#f8fafc;stroke-width:6;fill:none;cursor:pointer}
-.wire-line.hot{stroke:#ffd23f}
-.bulb-glow{fill:#ffd23f;filter:drop-shadow(0 0 12px #ffd23f)}
-.bulb-off{fill:#334155}
+.wire-port .wire-hit{fill:transparent}
+.wire-port .wire-dot{fill:#0f172a;stroke:#fff;stroke-width:3}
+.wire-port.on .wire-dot{stroke:var(--gold);fill:#b45309;stroke-width:6}
+.wire-port text{fill:#fff;font-weight:700;font-size:18px;text-anchor:middle}
+.wire-cable{cursor:pointer}
+.wire-shadow{fill:none;stroke:#020617;stroke-width:13;stroke-linecap:round}
+.wire-line{fill:none;stroke:#38bdf8;stroke-width:8;stroke-linecap:round}
+.wire-line.hot{stroke:#fb923c}
+.wire-charge{fill:#fff7c2;pointer-events:none}
+.wire-lead{fill:none;stroke:#94a3b8;stroke-width:6;stroke-linecap:round}
+.battery-mark{fill:#fff;font-weight:700;font-size:26px;text-anchor:middle}
+.bulb-glass{fill:#cbd5e1;fill-opacity:.35;stroke:#e2e8f0;stroke-width:3}
+.bulb.on .bulb-glass{fill:#ffd23f;fill-opacity:1;stroke:#fff3b0;filter:drop-shadow(0 0 18px #ffd23f)}
+.bulb-shine{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.7}
+.bulb-filament{fill:none;stroke:#94a3b8;stroke-width:3;stroke-linejoin:round}
+.bulb.on .bulb-filament{stroke:#ea580c}
+.bulb-face{fill:none;stroke:#e2e8f0;stroke-width:3.5;stroke-linecap:round}
+.bulb.on .bulb-face{stroke:#3a2a00}
+.bulb-base{fill:#94a3b8}
+.bulb-thread{stroke:#475569;stroke-width:2}
+.bulb-rays{stroke:#ffd23f;stroke-width:6;stroke-linecap:round;animation:bulb-pulse 1s ease-in-out infinite alternate}
 .wire-switch{cursor:pointer}
-.wire-note{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.switch-mark{font-weight:700;font-size:14px;text-anchor:middle}
+.wire-how{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 14px;text-align:center}
+.wire-how p{margin:0}
+.wire-demo{min-height:48px;padding:0 20px;border:0;border-radius:999px;background:#22c55e;box-shadow:0 5px 0 #15803d;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.demo-hand{pointer-events:none;transition:transform .7s ease-in-out}
+.demo-hand text{font-size:42px}
+.demo-ripple{fill:none;stroke:#ffd23f;stroke-width:5;opacity:0;transform-box:fill-box;transform-origin:center;animation:demo-tap .5s .75s ease-out}
+@keyframes demo-tap{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+@keyframes bulb-pulse{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bulb-rays,.demo-ripple{animation:none}.demo-hand{transition:none}}
+.wire-note{display:flex;justify-content:center;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .wire-status{font-weight:700}
 .wire-status.on{color:var(--gold)}
 .wire-status.skip{color:var(--bad)}
