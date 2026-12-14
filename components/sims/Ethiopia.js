@@ -10,6 +10,7 @@ import {
   PLACES,
   cities,
   heritageByPlace,
+  assetUrl,
   placeById,
   shuffle,
   states,
@@ -228,7 +229,7 @@ function PhotoPuzzle({ src, onDone, onMiss, miss, noLabel }) {
   const [placed, setPlaced] = useState({});
   const [drag, setDrag] = useState(null);
   const left = order.filter(id => placed[id] == null);
-  const paint = { backgroundImage: `url("${src}")` };
+  const paint = { backgroundImage: `url("${assetUrl(src)}")` };
 
   const down = (e, id) => {
     e.preventDefault();
@@ -256,7 +257,7 @@ function PhotoPuzzle({ src, onDone, onMiss, miss, noLabel }) {
 
   return (
     <>
-      <div className="eth-photo" ref={boardRef} style={{ "--photo": `url("${src}")` }}>
+      <div className="eth-photo" ref={boardRef} style={{ "--photo": `url("${assetUrl(src)}")` }}>
         {PHOTO_PARTS.map(id => (
           <span key={id} data-slot={id} className={`eth-photo-slot${placed[id] ? ` filled t${id}` : ""}${drag?.id === id ? " hot" : ""}`} />
         ))}
@@ -522,7 +523,7 @@ export default function Ethiopia({ onHome }) {
         aria-label={txt(item.spot, lang)}
         onClick={() => enterRegion(item.placeId)}
       >
-        <img src={item.image} alt="" />
+        <img src={assetUrl(item.image)} alt="" />
       </button>
     );
   });
@@ -563,7 +564,7 @@ export default function Ethiopia({ onHome }) {
             </button>
             <button type="button" className="eth-card eth-heritage" onClick={() => openSite(0)}>
               <span className="media">
-                <img src="/heritage/lalibela.jpg" alt="" />
+                <img src="./heritage/lalibela.jpg" alt="" />
               </span>
               <h2>{t.heritageTitle}</h2>
               <p>{t.heritageSub}</p>
@@ -662,7 +663,7 @@ export default function Ethiopia({ onHome }) {
           {phase === "photo" && (
             <PhotoPuzzle
               key={site.id}
-              src={site.image}
+              src={assetUrl(site.image)}
               miss={miss}
               noLabel={t.no}
               onMiss={() => {
@@ -679,7 +680,7 @@ export default function Ethiopia({ onHome }) {
           {phase === "place" && (
             <div className="eth-place">
               <h2>{txt(site.spot, lang)}</h2>
-              <img className="eth-photo-full" src={site.image} alt={txt(site.spot, lang)} width={960} height={720} />
+              <img className="eth-photo-full" src={assetUrl(site.image)} alt={txt(site.spot, lang)} width={960} height={720} />
               <p className="eth-credit">{site.credit}</p>
               <MapPin place={region} />
               <p className="eth-credit">{t.credit}</p>
