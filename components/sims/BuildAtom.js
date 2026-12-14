@@ -17,6 +17,7 @@ import {
   resetAtom,
   shellSlots,
 } from "../../lib/sims/atomModel.js";
+import { ELEMENT_FACTS } from "../../lib/sims/elements.js";
 import "./atom.css";
 
 const TEXT = {
@@ -24,7 +25,10 @@ const TEXT = {
     title: "Build an Atom",
     explore: "Explore",
     challenge: "Challenge",
-    addHint: "Plus adds one. Minus removes one.",
+    addHint: "Metals give away electrons (+). Non-metals accept electrons (−).",
+    group: "Group",
+    period: "Period",
+    types: { metal: "Metal", nonmetal: "Non-metal", metalloid: "Metalloid" },
     addProton: "Add proton",
     addNeutron: "Add neutron",
     addElectron: "Add electron",
@@ -36,26 +40,26 @@ const TEXT = {
     electrons: "Electrons",
     charge: "Charge",
     atomicNumber: "Atomic number",
-    atomicMass: "Atomic mass",
+    atomicMass: "Mass number",
     askNumber: n => `Build an atom with atomic number ${n}.`,
-    askMass: n => `Build an atom with atomic mass ${n}.`,
+    askMass: n => `Build an atom with mass number ${n}.`,
     askCharge: c => `Build an atom with charge ${c}.`,
     ionKicker: "Ion",
     askIon: mark => `Build ${mark}.`,
     hintIonNeg: "A minus on the symbol is a negative charge: more electrons than protons.",
     hintIonPos: "A plus on the symbol is a positive charge: more protons than electrons.",
     hintNumber: "Atomic number is how many protons.",
-    hintMass: "Atomic mass is protons plus neutrons.",
+    hintMass: "Mass number is protons plus neutrons.",
     hintCharge: "Charge is protons minus electrons.",
     yesNumber: (n, name) => `Atomic number ${n} means ${n} ${n === 1 ? "proton" : "protons"}. That's ${name}!`,
-    yesMass: n => `Atomic mass ${n} means protons + neutrons = ${n}!`,
+    yesMass: n => `Mass number ${n} means protons + neutrons = ${n}!`,
     yesCharge: c => `Charge ${c} means protons − electrons = ${c}!`,
     yesIonNeg: (mark, name) => `${mark} is ${name} with a negative charge. Extra electrons make the minus.`,
     yesIonPos: (mark, name) => `${mark} is ${name} with a positive charge. Fewer electrons make the plus.`,
     missNumber: "Not yet — atomic number is the proton count.",
-    missMass: "Not yet — protons plus neutrons should equal the mass.",
+    missMass: "Not yet — protons plus neutrons should equal the mass number.",
     missCharge: "Not yet — charge is protons minus electrons.",
-    missIon: "Not yet — build that element, then match the charge on the symbol.",
+    missIon: "Not yet — match the atomic number, the mass number and the charge.",
     empty: "Add protons to begin",
     stable: "Stable",
     unstable: "Unstable",
@@ -72,7 +76,10 @@ const TEXT = {
     title: "አቶም ገንባ",
     explore: "አስስ",
     challenge: "ፈተና",
-    addHint: "መደመር አንድ ይጨምራል። መቀነስ አንድ ያስወግዳል።",
+    addHint: "ብረት ነኮች ኤሌክትሮን ይለቃሉ (+)። ኢ-ብረት ነኮች ኤሌክትሮን ይቀበላሉ (−)።",
+    group: "ምድብ",
+    period: "ፔሬድ",
+    types: { metal: "ብረት ነክ", nonmetal: "ኢ-ብረት ነክ", metalloid: "ከፊል ብረት ነክ" },
     addProton: "ፕሮቶን ጨምር",
     addNeutron: "ኒውትሮን ጨምር",
     addElectron: "ኤሌክትሮን ጨምር",
@@ -84,26 +91,26 @@ const TEXT = {
     electrons: "ኤሌክትሮኖች",
     charge: "ቻርጅ",
     atomicNumber: "አቶሚክ ቁጥር",
-    atomicMass: "አቶሚክ ክብደት",
+    atomicMass: "የክብደት ቁጥር",
     askNumber: n => `አቶሚክ ቁጥሩ ${n} የሆነ አቶም ገንባ።`,
-    askMass: n => `አቶሚክ ክብደቱ ${n} የሆነ አቶም ገንባ።`,
+    askMass: n => `የክብደት ቁጥሩ ${n} የሆነ አቶም ገንባ።`,
     askCharge: c => `ቻርጁ ${c} የሆነ አቶም ገንባ።`,
     ionKicker: "አዮን",
     askIon: mark => `${mark} ገንባ።`,
     hintIonNeg: "ምልክቱ ላይ መቀነስ አሉታዊ ቻርጅ ነው፡ ከፕሮቶን የበለጠ ኤሌክትሮን።",
     hintIonPos: "ምልክቱ ላይ መደመር አወንታዊ ቻርጅ ነው፡ ከኤሌክትሮን የበለጠ ፕሮቶን።",
     hintNumber: "አቶሚክ ቁጥር የፕሮቶን ብዛት ነው።",
-    hintMass: "አቶሚክ ክብደት ፕሮቶን ሲደመር ኒውትሮን ነው።",
+    hintMass: "የክብደት ቁጥር ፕሮቶን ሲደመር ኒውትሮን ነው።",
     hintCharge: "ቻርጅ ፕሮቶን ሲቀነስ ኤሌክትሮን ነው።",
     yesNumber: (n, name) => `አቶሚክ ቁጥር ${n} ማለት ${n} ፕሮቶን ነው። ይህ ${name} ነው!`,
-    yesMass: n => `አቶሚክ ክብደት ${n} ማለት ፕሮቶን + ኒውትሮን = ${n} ነው!`,
+    yesMass: n => `የክብደት ቁጥር ${n} ማለት ፕሮቶን + ኒውትሮን = ${n} ነው!`,
     yesCharge: c => `ቻርጅ ${c} ማለት ፕሮቶን − ኤሌክትሮን = ${c} ነው!`,
     yesIonNeg: (mark, name) => `${mark} ${name} ነው፣ አሉታዊ ቻርጅ አለው። ተጨማሪ ኤሌክትሮን መቀነሱን ያመጣል።`,
     yesIonPos: (mark, name) => `${mark} ${name} ነው፣ አወንታዊ ቻርጅ አለው። ያነሰ ኤሌክትሮን መደመሩን ያመጣል።`,
     missNumber: "ገና አይደለም — አቶሚክ ቁጥር የፕሮቶን ብዛት ነው።",
-    missMass: "ገና አይደለም — ፕሮቶንና ኒውትሮን ድምር ከክብደቱ ጋር እኩል ሊሆን ይገባል።",
+    missMass: "ገና አይደለም — ፕሮቶንና ኒውትሮን ድምር ከክብደት ቁጥሩ ጋር እኩል ሊሆን ይገባል።",
     missCharge: "ገና አይደለም — ቻርጅ ፕሮቶን ሲቀነስ ኤሌክትሮን ነው።",
-    missIon: "ገና አይደለም — ያንን ንጥረ ነገር ገንባ፣ ከዚያ የምልክቱን ቻርጅ አዛምድ።",
+    missIon: "ገና አይደለም — አቶሚክ ቁጥሩን፣ የክብደት ቁጥሩን እና ቻርጁን አዛምድ።",
     empty: "ለመጀመር ፕሮቶን ጨምር",
     stable: "የተረጋጋ",
     unstable: "ያልተረጋጋ",
@@ -120,7 +127,10 @@ const TEXT = {
     title: "Atoomii Ijaari",
     explore: "Qoradhu",
     challenge: "Qormaata",
-    addHint: "Dabaluun tokko dabala. Hir'isuun tokko haqa.",
+    addHint: "Sibiilonni elekitroonii ni gadhiisu (+). Warri sibiila hin taane ni fudhatu (−).",
+    group: "Garee",
+    period: "Marsaa",
+    types: { metal: "Sibiila", nonmetal: "Sibiila miti", metalloid: "Gartokkee sibiilaa" },
     addProton: "Pirootoonii dabali",
     addNeutron: "Niyutiroonii dabali",
     addElectron: "Elekitroonii dabali",
@@ -132,26 +142,26 @@ const TEXT = {
     electrons: "Elekitroonota",
     charge: "Chaarjii",
     atomicNumber: "Lakkoofsa atoomii",
-    atomicMass: "Ulfaatina atoomii",
+    atomicMass: "Lakkoofsa ulfaatinaa",
     askNumber: n => `Atoomii lakkoofsa atoomii ${n} qabu ijaari.`,
-    askMass: n => `Atoomii ulfaatina atoomii ${n} qabu ijaari.`,
+    askMass: n => `Atoomii lakkoofsa ulfaatinaa ${n} qabu ijaari.`,
     askCharge: c => `Atoomii chaarjii ${c} qabu ijaari.`,
     ionKicker: "Ayoonii",
     askIon: mark => `${mark} ijaari.`,
     hintIonNeg: "Mallattoon hir'isaa chaarjii negaatiivaa: elekitroonii pirootoonii caala.",
     hintIonPos: "Mallattoon dabalaa chaarjii poozatiivaa: pirootoonii elekitroonii caala.",
     hintNumber: "Lakkoofsi atoomii baay'ina pirootoonii ti.",
-    hintMass: "Ulfaatinni atoomii pirootoonii fi niyutiroonii walitti ida'amudha.",
+    hintMass: "Lakkoofsi ulfaatinaa pirootoonii fi niyutiroonii walitti ida'amudha.",
     hintCharge: "Chaarjiin pirootoonii irraa elekitroonii hir'isudha.",
     yesNumber: (n, name) => `Lakkoofsi atoomii ${n} jechuun pirootoonii ${n}. Kun ${name}!`,
-    yesMass: n => `Ulfaatinni atoomii ${n} jechuun pirootoonii + niyutiroonii = ${n}!`,
+    yesMass: n => `Lakkoofsi ulfaatinaa ${n} jechuun pirootoonii + niyutiroonii = ${n}!`,
     yesCharge: c => `Chaarjiin ${c} jechuun pirootoonii − elekitroonii = ${c}!`,
     yesIonNeg: (mark, name) => `${mark} ${name} dha, chaarjii negaatiivaa qaba. Elekitroonii dabalataan hir'isa kenna.`,
     yesIonPos: (mark, name) => `${mark} ${name} dha, chaarjii poozatiivaa qaba. Elekitroonii xinnaan dabala kenna.`,
     missNumber: "Ammallee miti — lakkoofsi atoomii baay'ina pirootoonii ti.",
     missMass: "Ammallee miti — pirootoonii fi niyutiroonii walitti ida'i.",
     missCharge: "Ammallee miti — chaarjiin pirootoonii irraa elekitroonii hir'isa.",
-    missIon: "Ammallee miti — elementii sana ijaari, sana booda chaarjii mallattoo wal fakkeessi.",
+    missIon: "Ammallee miti — lakkoofsa atoomii, lakkoofsa ulfaatinaa fi chaarjii wal fakkeessi.",
     empty: "Jalqabuuf pirootoonii dabali",
     stable: "Tasgabbaa'aa",
     unstable: "Tasgabbaa'aa miti",
@@ -169,6 +179,30 @@ const TEXT = {
 function chargeLabel(charge) {
   if (charge === 0) return "0";
   return charge > 0 ? `+${charge}` : `${charge}`;
+}
+
+/** Isotope notation: mass number over atomic number, charge at the top right. */
+function ElementTile({ symbol, mass, z, charge, t }) {
+  const facts = ELEMENT_FACTS[z];
+  return (
+    <span className="atom-tile">
+      <span className="atom-notation">
+        <span className="atom-numbers">
+          <span title={t.atomicMass}>{mass}</span>
+          <span title={t.atomicNumber}>{z}</span>
+        </span>
+        <span className="atom-symbol">
+          {symbol}
+          {charge ? <sup>{ionSuperscript(charge)}</sup> : null}
+        </span>
+      </span>
+      {facts && (
+        <span className="atom-facts">
+          {t.group} {facts.group} · {t.period} {facts.period} · {t.types[facts.type]}
+        </span>
+      )}
+    </span>
+  );
 }
 
 function drawAtom(ctx, w, h, state, t) {
@@ -289,8 +323,7 @@ export default function BuildAtom({ onHome }) {
     const negative = challenge.charge < 0;
     return {
       kicker: t.ionKicker,
-      symbol: challenge.symbol,
-      sup: ionSuperscript(challenge.charge),
+      ion: challenge,
       ask: t.askIon(mark),
       hint: negative ? t.hintIonNeg : t.hintIonPos,
     };
@@ -447,10 +480,11 @@ export default function BuildAtom({ onHome }) {
       {mode === "challenge" && (
         <p key={challenge.id} ref={challengeRef} className="atom-challenge" aria-live="polite">
           <span className="atom-kicker">{challengeView.kicker}</span>
-          <span className="atom-target">
-            {challengeView.symbol || challengeView.target}
-            {challengeView.sup ? <sup>{challengeView.sup}</sup> : null}
-          </span>
+          {challengeView.ion ? (
+            <ElementTile symbol={challengeView.ion.symbol} mass={challengeView.ion.atomicMass} z={challengeView.ion.atomicNumber} charge={challengeView.ion.charge} t={t} />
+          ) : (
+            <span className="atom-target">{challengeView.target}</span>
+          )}
           <span className="atom-ask">{challengeView.ask}</span>
           <span className="atom-why">{challengeView.hint}</span>
           <span className="atom-challenge-n">{challengeIdx + 1} / {deck.length}</span>
@@ -469,9 +503,8 @@ export default function BuildAtom({ onHome }) {
 
         <div className="atom-side">
           <div className="atom-readout">
-            <div className="atom-symbol">
-              {info.empty ? "?" : info.symbol}
-              {!info.empty && info.sup ? <sup>{info.sup}</sup> : null}
+            <div style={{ textAlign: "center" }}>
+              {info.empty ? <div className="atom-symbol">?</div> : <ElementTile symbol={info.symbol} mass={info.mass} z={info.protons} charge={info.charge} t={t} />}
             </div>
             <div className="atom-name">{info.empty ? "—" : info.name}</div>
             <div className="atom-stats atom-particles">
